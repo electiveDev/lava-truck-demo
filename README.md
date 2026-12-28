@@ -1,33 +1,28 @@
-# Lava Truck – 3D-Fahrzeugdemo (Three.js)
+# Lava Truck – 3D-Fahrzeugmodell für Browser-Rennspiele (Three.js)
 
-Interaktive, vollständig clientseitige 3D-Demo eines Lava-Trucks, nachgebaut anhand
-einer Referenzcollage (Front-, Seiten-, Heck-, Draufsicht, 360°-Rotation und
-Detailaufnahmen). Das Fahrzeug besteht aus echten 3D-Geometrien mit
-PBR-Materialien (MeshStandardMaterial), prozedural generierten Texturen
-(Lava-Risse, Metall, Glow-Sprites) und animierten Effekten (Feuer, Rauch, Glut).
+![Lava Truck](docs/preview.jpg)
 
-Gebaut mit **Three.js r169** (versionsgebunden über jsDelivr import map),
-`WebGLRenderer`, `PerspectiveCamera`, `OrbitControls`, `GLTFLoader`/`GLTFExporter`
-und `RoomEnvironment` für realistische Reflexionen. Kein Backend, kein Build-Schritt –
-läuft direkt auf GitHub Pages.
+Prozedurales Fahrzeugmodell, nachgebaut anhand einer Referenzcollage (Front-,
+Seiten-, Heck-, Draufsicht, Detailaufnahmen, Bemaßung 5,60 × 2,30 m). Die
+Bauteilpositionen und Lava-Risse sind von der Seitenansicht abgenommen. Kein
+Backend, kein Build-Schritt; Three.js r169 kommt versionsgebunden über jsDelivr.
 
 ## Features
 
-- Detailliertes Fahrzeugmodell nach Referenzcollage: kantiger Panzer-Kopf mit
-  facettierter Kronen-Schale (Flat Shading), großen gelben Mandel-Augen mit
-  Pupillenschlitz unter schweren Brauenplatten, Monster-Maul mit Reißzähnen
-  (oben/unten) und glühendem Magma zwischen vertikalen Stäben, nietenbesetzter
-  Kessel mit organischen Lava-Adern und Bändern, zwei Messing-Schornsteine mit
-  Rauch, Messing-Finnen auf dem Rücken, kantiges Fahrerhaus mit Fenstern, Heck
-  mit Feuer/Glut, Rückleuchten und leuchtendem Heck-Gitter, vier massive Räder
-  mit Profilblöcken und glühenden Sternenfelgen
-- Freie 360°-Ansicht: drehen, zoomen, verschieben (OrbitControls mit Damping)
-- Neutrale Studio-Umgebung mit realistischen Schatten und Reflexionen
-- Wireframe-Umschalter, Rad-Drehung, Auto-Rotation, Kamera-Reset
-- Live-Anzeige von FPS, Dreieckszahl und Draw Calls
-- **GLB-Export** des Fahrzeugs per Klick (für die Integration in eigene Projekte)
-- Separate, animierbare Räder mit korrekten Drehpunkten und sprechenden Namen
-  (`Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR`)
+- **Modell:** keilförmiger Kopf mit V-Brauenplatte, Helm mit Visierband, Schnauze,
+  Schlitzpupillen-Augen und Reißzähnen; Kuhfänger mit Glut hinter den Stäben;
+  genieteter Kessel mit Lava-Rissen und über Rohre und Felsen fließenden
+  Lavaströmen; zwei Messing-Schornsteine, vier Finnen; Fahrerhaus mit
+  facettiertem Dach; Heck mit Feuerschale und Glutgrill; vier Stollenräder mit
+  Glutfelgen
+- **Spieltauglich:** ca. 25.000 Dreiecke in 21 Meshes, geteilte Radgeometrien,
+  lenkbare Vorderachse mit geprüftem Freigang, reduzierte Variante mit ca. 15.000
+  Dreiecken (`detail: 'low'`)
+- **Effekte auf der GPU:** Feuer, Rauch und Funken mit je einem Draw Call, ohne
+  CPU-Aufwand pro Partikel
+- **Fertiges GLB** unter [`assets/lava-truck.glb`](assets/lava-truck.glb), dazu
+  Export per Klick
+- Demo mit Orbit-Kamera, Bloom, Wireframe, Rad-/Auto-Drehung und Statistik
 
 ## Schnellstart (lokal)
 
@@ -63,74 +58,80 @@ Alternativ reicht die Live-Server-Erweiterung von VS Code.
 | Verschieben | Rechts ziehen |
 | Wireframe an/aus | Button oder `W` |
 | Räder drehen an/aus | Button oder `Leertaste` |
+| Lenken | Pfeiltasten `←` `→` |
 | Auto-Drehung an/aus | Button |
 | Kamera zurücksetzen | Button oder `R` |
 | GLB exportieren | Button oder `E` |
 
 ## Debug-/Screenshot-Parameter (optional)
 
-Für automatisierte Aufnahmen können URL-Parameter verwendet werden:
-`?cam=x,y,z` (Kamera-Position), `?target=x,y,z` (Orbit-Ziel), `?ui=0`
-(Overlays ausblenden), `?still=1` (rendert nur wenige Frames und stoppt –
-für Headless-Screenshots).
+`?cam=x,y,z` (Kamera-Position), `?target=x,y,z` (Orbit-Ziel), `?ui=0` (Overlays
+ausblenden), `?bloom=0` (ohne Nachbearbeitung), `?detail=low` (reduzierte Variante),
+`?still=1` (Standbild bei fester Zeit; danach ist `window.__stillDone` gesetzt).
 
 ## Projektstruktur
 
 ```
 lava-truck-demo/
-├── index.html                  # Einstiegspunkt, Import Map (Three.js r169 gepinnt)
-├── css/
-│   └── style.css               # UI-Overlay (HUD, Stats, Toolbar)
+├── index.html          # Einstiegspunkt, Import Map (Three.js r169 gepinnt)
+├── css/style.css       # UI-Overlay
 ├── js/
-│   ├── main.js                 # Renderer, Szene, Licht, OrbitControls, UI, Stats, Export
-│   ├── truck.js                # Das komplette Fahrzeugmodell (createLavaTruck)
-│   └── textures.js             # Prozedurale Canvas-Texturen (Lava, Metall, Glow, Rauch)
-├── .github/
-│   └── workflows/
-│       └── deploy.yml          # GitHub-Actions-Workflow für Pages-Deployment
-└── README.md
+│   ├── main.js         # Demo: Renderer, Licht, Bloom, Steuerung, Export
+│   ├── truck.js        # Fahrzeugmodell (createLavaTruck)
+│   ├── geometry.js     # Geometrie-Baukasten (Platten, Lofts, Nieten, Lava)
+│   ├── textures.js     # Prozedurale Texturen (Stahl, Kessel, Auge)
+│   └── effects.js      # GPU-Partikel (Feuer, Rauch, Funken)
+├── assets/lava-truck.glb
+└── docs/preview.jpg
 ```
 
 Alle Pfade sind relativ, es gibt keine serverseitigen Abhängigkeiten.
 
 ## Das Fahrzeug als Asset in eigenen Projekten nutzen
 
-### Variante A: Direkt im Code (wie diese Demo)
+### Variante A: Direkt im Code
+
+Benötigt werden `truck.js`, `geometry.js`, `textures.js` und `effects.js`.
 
 ```js
 import { createLavaTruck } from './js/truck.js';
 
-const truck = createLavaTruck();
-scene.add(truck);
+const truck = createLavaTruck();              // Spielerfahrzeug
+const rival = createLavaTruck({ detail: 'low', lights: false });  // Gegner
+scene.add(truck, rival);
 
 // In der Render-Schleife:
+truck.userData.setSteer(steerAngle);          // Radiant, positiv = links
+truck.userData.roll(speed, dt);               // m/s, positiv = vorwärts
 truck.userData.update(dt, elapsedTime);       // Feuer, Rauch, Lava-Pulsieren
-truck.userData.wheels.forEach((w) => {        // Rad-Animation (Physik)
-  w.rotation.x += speed * dt;                 // Drehpunkt = Radmitte, Achse = lokal X
-});
 ```
 
-Wichtige Schnittstellen von `createLavaTruck()` (Rückgabe: `THREE.Group`):
+| Option | Standard | Beschreibung |
+|---|---|---|
+| `detail` | `'high'` | `'low'` lässt Nieten weg und reduziert Rundungen und Partikel |
+| `effects` | `true` | Partikel (Feuer, Rauch, Funken) |
+| `lights` | `true` | Vier Punktlichter für den Glutschein; bei vielen Fahrzeugen abschalten |
 
-| Property | Beschreibung |
+| `userData` | Beschreibung |
 |---|---|
-| `userData.wheels` | Array der 4 Rad-Gruppen (`Wheel_FL/FR/RL/RR`), `userData.isWheel = true`, `spinAxis: 'x'`, `radius` |
-| `userData.effects` | Gruppe mit Dekor-Effekten (Feuer, Rauch, Glut, Glow-Sprites, Feuerlicht) |
-| `userData.update(dt, t)` | Animiert Effekte; `dt` in Sekunden, `t` vergangene Zeit |
-| `userData.materials` | Alle Materialien (für Wireframe, Farb-Anpassungen etc.) |
-| `userData.specs` | Abmessungen: Länge 5,6 m, Breite 2,34 m, Höhe 3,2 m, Radradius 0,6 m, Radstand 3,1 m |
+| `setSteer(rad)`, `roll(speed, dt)` | Lenken (begrenzt auf ±0,35 rad) und Abrollen |
+| `update(dt, t)`, `setGlow(v)` | Effekte animieren, Glutstärke setzen (z. B. für Boost; Standard 1,25) |
+| `wheels`, `steering` | Rad-Gruppen (`Wheel_FL/FR/RL/RR`, Achse lokal X) und lenkbare Vorderrad-Aufhängungen |
+| `effects`, `materials`, `specs` | Effektgruppe, alle Modellmaterialien, Abmessungen für die Physik |
+| `dispose()` | Gibt Geometrien, Materialien und Texturen frei |
 
-Achsen-Konvention: **+Z = Fahrtrichtung**, +Y = oben, +X = links. Ursprung liegt
-am Boden zwischen den Achsen – das Modell kann direkt auf eine Fahrbahn (y = 0)
+Das Glühen wirkt am besten mit `UnrealBloomPass` und `NeutralToneMapping`
+(siehe `js/main.js`), funktioniert aber auch ohne.
+
+Achsen-Konvention: **+Z = Fahrtrichtung**, +Y = oben, +X = links. Der Ursprung liegt
+am Boden in Fahrzeugmitte – das Modell kann direkt auf eine Fahrbahn (y = 0)
 gesetzt werden.
 
 ### Variante B: Als GLB-Datei
 
-1. Demo starten und auf **„GLB exportieren"** klicken (oder `E` drücken) –
-   die Datei `lava-truck.glb` wird heruntergeladen. Dekor-Effekte (Partikel,
-   Sprites) sind dabei bewusst ausgenommen; die emissiven Lava-Materialien
-   bleiben erhalten.
-2. Datei z. B. nach `assets/lava-truck.glb` legen und laden:
+`assets/lava-truck.glb` ist direkt verwendbar; ein Export aus der Demo (Button oder
+`E`) erzeugt dieselbe Datei. Partikel und Lichter sind nicht enthalten. Zum Lenken
+`Suspension_FL`/`Suspension_FR` um Y drehen, zum Rollen `Wheel_*` um X.
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -180,27 +181,14 @@ git push -u origin main
 
 ## Anpassungen
 
-- **Farben/Materialien:** zentral in `js/truck.js` im Block `mats` (Panzerstahl,
-  Messing, Gummi, Emissive-Farben der Lava, Scheinwerfer, Felgen).
-- **Lava-Intensität:** Basiswerte in `lavaMats` (gleiche Datei); das Pulsieren
-  happens in `update()`.
-- **Proportionen:** Konstanten oben in `js/truck.js` (`WHEEL_RADIUS`,
-  `FRONT_AXLE_Z`, `REAR_AXLE_Z`, `TRACK_X`, `BOILER_*`).
-- **Three.js-Version:** in `index.html` in der Import Map gepinnt
-  (`three@0.169.0`). Beim Update auch die Addons-URL mit anheben.
-
-## Performance-Hinweise
-
-- Nieten, Profilblöcke, Speichen und Radmuttern sind pro Bauteil zu **einer
-  einzigen Geometrie gemergt** (ein Draw Call statt hunderter Meshes).
-- Texturen werden prozedural zur Laufzeit erzeugt – keine Bild-Downloads.
-- Schatten wirft nur ein gerichtetes Licht (2048er Map); Partikel und
-  additive Sprites casten keine Schatten.
-- Die aktuelle Dreieckszahl und Draw Calls zeigt das Stats-Panel live an.
+- **Farben/Materialien:** Block `materials` in `js/truck.js`; Lava-Farben in `LAVA`
+  (`js/geometry.js`).
+- **Proportionen:** Konstanten oben in `js/truck.js`, Bauteile in den Funktionen
+  `buildHead()`, `buildPlow()`, `buildCab()` usw.
+- **Three.js-Version:** in der Import Map in `index.html` gepinnt (`three@0.169.0`).
 
 ## Hinweis
 
-Das Modell ist eine prozedurale, stilisierte Nachbildung der Referenzcollage
-(Kitbash aus Three.js-Primitiven, Lathe-/Extrude-Geometrien und Canvas-Texturen) –
-kein gescanntes Original-Asset. Es ist als hero Asset für Browser-Rennspiele
-konzipiert und über den GLB-Export wiederverwendbar.
+Das Modell ist eine prozedurale Nachbildung der Referenzcollage. Wo sich deren
+Ansichten widersprechen (etwa zwei oder vier Schornsteine, zwei oder drei
+Dachfinnen), gilt die große Hauptansicht.
