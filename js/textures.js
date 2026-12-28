@@ -25,7 +25,7 @@ function makeCanvas(size) {
   return canvas;
 }
 
-// Erzeugt zufaellige, stark verzweigte Riss-Pfade (Random Walk mit Abzweigungen).
+// Erzeugt organische, stark verzweigte Riss-Pfade (Random Walk mit Abzweigungen).
 function generateCrackPaths(rand, count, size) {
   const paths = [];
   for (let i = 0; i < count; i++) {
@@ -33,23 +33,23 @@ function generateCrackPaths(rand, count, size) {
     let y = rand() * size;
     let angle = rand() * Math.PI * 2;
     const points = [[x, y]];
-    const segments = 6 + Math.floor(rand() * 8);
+    const segments = 7 + Math.floor(rand() * 8);
     for (let s = 0; s < segments; s++) {
-      angle += (rand() - 0.5) * 1.3;
-      const len = 12 + rand() * 34;
+      angle += (rand() - 0.5) * 0.9;
+      const len = 14 + rand() * 36;
       x += Math.cos(angle) * len;
       y += Math.sin(angle) * len;
       points.push([x, y]);
-      if (rand() < 0.35) {
+      if (rand() < 0.5) {
         // Abzweigung
         let bx = x;
         let by = y;
         let ba = angle + (rand() < 0.5 ? 1 : -1) * (0.5 + rand() * 0.9);
         const branch = [[bx, by]];
-        const bSegs = 2 + Math.floor(rand() * 4);
+        const bSegs = 3 + Math.floor(rand() * 4);
         for (let b = 0; b < bSegs; b++) {
-          ba += (rand() - 0.5) * 0.7;
-          const bl = 8 + rand() * 18;
+          ba += (rand() - 0.5) * 0.6;
+          const bl = 10 + rand() * 22;
           bx += Math.cos(ba) * bl;
           by += Math.sin(ba) * bl;
           branch.push([bx, by]);
@@ -62,13 +62,22 @@ function generateCrackPaths(rand, count, size) {
   return paths;
 }
 
+// Zeichnet Pfade als weiche Kurven (quadratische Segmente ueber Mittelpunkte),
+// damit die Risse organisch statt kantig wirken.
 function strokePaths(ctx, paths, style) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const path of paths) {
+    if (path.length < 2) continue;
     ctx.beginPath();
     ctx.moveTo(path[0][0], path[0][1]);
-    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+    for (let i = 1; i < path.length - 1; i++) {
+      const mx = (path[i][0] + path[i + 1][0]) / 2;
+      const my = (path[i][1] + path[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(path[i][0], path[i][1], mx, my);
+    }
+    const last = path[path.length - 1];
+    ctx.lineTo(last[0], last[1]);
     ctx.strokeStyle = style.color;
     ctx.lineWidth = style.width;
     ctx.shadowColor = style.shadow || 'transparent';
@@ -80,36 +89,36 @@ function strokePaths(ctx, paths, style) {
   ctx.shadowBlur = 0;
 }
 
-// Warme, matte Gunmetal-Optik mit dicken, gluehend heissen Lava-Adern und
-// groesseren Glut-Bereichen. Liefert { map, emissiveMap } – beide teilen sich
-// exakt dieselben Riss-Pfade und Glut-Positionen.
+// Warmes, dunkles Gunmetal mit dicken, organischen Lava-Adern:
+// heller Gelb-Weiss-Kern, orangefarbener Halo, verkohlte dunkle Raender.
+// Liefert { map, emissiveMap } – beide teilen sich exakt dieselben Pfade.
 export function createLavaTextures(size = 512) {
   const rand = mulberry32(20240817);
-  const paths = generateCrackPaths(rand, 11, size);
+  const paths = generateCrackPaths(rand, 9, size);
 
   // Glut-Bereiche (weiche radiale Flecken), auf beiden Maps an identischen Stellen
   const blobs = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     blobs.push({
       x: rand() * size,
       y: rand() * size,
-      r: 50 + rand() * 60,
+      r: 60 + rand() * 60,
     });
   }
 
   // --- Farb-Map: warmes dunkles Metall, Platten-Nahta, Kratzer, Risse ---
   const colorCanvas = makeCanvas(size);
   const cctx = colorCanvas.getContext('2d');
-  cctx.fillStyle = '#3a3733';
+  cctx.fillStyle = '#38352f';
   cctx.fillRect(0, 0, size, size);
 
   for (let i = 0; i < 5000; i++) {
-    const g = 42 + Math.floor(rand() * 42);
+    const g = 40 + Math.floor(rand() * 40);
     cctx.fillStyle = `rgba(${g},${g - 2},${g - 6},${0.05 + rand() * 0.08})`;
     cctx.fillRect(rand() * size, rand() * size, 1 + rand() * 3, 1 + rand() * 3);
   }
 
-  cctx.strokeStyle = 'rgba(16,14,12,0.5)';
+  cctx.strokeStyle = 'rgba(14,12,10,0.5)';
   cctx.lineWidth = 2;
   for (let i = 1; i < 4; i++) {
     cctx.beginPath();
@@ -138,16 +147,16 @@ export function createLavaTextures(size = 512) {
   // Glut-Bereiche (dunkelrot unterlegt)
   for (const b of blobs) {
     const g = cctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-    g.addColorStop(0, 'rgba(96,28,6,0.5)');
-    g.addColorStop(1, 'rgba(96,28,6,0)');
+    g.addColorStop(0, 'rgba(110,34,8,0.4)');
+    g.addColorStop(1, 'rgba(110,34,8,0)');
     cctx.fillStyle = g;
     cctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
   }
 
-  // Dicke Riss-Adern: dunkler Rand, gluehender Mittelstreifen, heller Kern
-  strokePaths(cctx, paths, { color: '#120805', width: 14, alpha: 0.95 });
-  strokePaths(cctx, paths, { color: '#7a2c0c', width: 7, alpha: 0.95 });
-  strokePaths(cctx, paths, { color: '#e05000', width: 3, alpha: 1 });
+  // Dicke Riss-Adern: verkohlter Rand, gluehender Mittelstreifen, heller Kern
+  strokePaths(cctx, paths, { color: '#0d0603', width: 12, alpha: 0.95 });
+  strokePaths(cctx, paths, { color: '#8a3408', width: 7, alpha: 0.95 });
+  strokePaths(cctx, paths, { color: '#ffb020', width: 3, alpha: 1 });
 
   // --- Emissive-Map: schwarz mit gluehenden Adern und Glut-Flecken ---
   const emissiveCanvas = makeCanvas(size);
@@ -157,16 +166,16 @@ export function createLavaTextures(size = 512) {
 
   for (const b of blobs) {
     const g = ectx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-    g.addColorStop(0, 'rgba(255,96,0,0.45)');
-    g.addColorStop(0.6, 'rgba(255,96,0,0.18)');
-    g.addColorStop(1, 'rgba(255,96,0,0)');
+    g.addColorStop(0, 'rgba(255,110,0,0.3)');
+    g.addColorStop(0.6, 'rgba(255,110,0,0.12)');
+    g.addColorStop(1, 'rgba(255,110,0,0)');
     ectx.fillStyle = g;
     ectx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
   }
 
-  strokePaths(ectx, paths, { color: '#ff4d00', width: 11, blur: 18, shadow: '#ff4d00', alpha: 0.95 });
-  strokePaths(ectx, paths, { color: '#ff5e00', width: 6, blur: 10, shadow: '#ff6a00' });
-  strokePaths(ectx, paths, { color: '#ff6a08', width: 2, blur: 4, shadow: '#ff7a10' });
+  strokePaths(ectx, paths, { color: '#ff6a00', width: 10, blur: 18, shadow: '#ff6a00', alpha: 0.95 });
+  strokePaths(ectx, paths, { color: '#ff9a10', width: 6, blur: 9, shadow: '#ffb020' });
+  strokePaths(ectx, paths, { color: '#ffe08a', width: 2.5, blur: 4, shadow: '#ffd27a' });
 
   const map = new THREE.CanvasTexture(colorCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -181,7 +190,7 @@ export function createLavaTextures(size = 512) {
   return { map, emissiveMap };
 }
 
-// Dezente Rausch-/Buerst-Textur, dient als roughnessMap fuer Metall.
+// Dezente Rausch-Textur, dient als roughnessMap fuer Metall.
 export function createMetalRoughnessTexture(size = 256) {
   const rand = mulberry32(777);
   const canvas = makeCanvas(size);
@@ -200,7 +209,7 @@ export function createMetalRoughnessTexture(size = 256) {
   return tex;
 }
 
-// Radialer Glow (weiss), als additiver Sprite fuer Scheinwerfer, Feuer, Felgen.
+// Radialer Glow (weiss), als additiver Sprite fuer Augen, Feuer, Felgen.
 export function createGlowTexture(size = 128) {
   const canvas = makeCanvas(size);
   const ctx = canvas.getContext('2d');

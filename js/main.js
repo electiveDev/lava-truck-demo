@@ -48,18 +48,18 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 container.appendChild(renderer.domElement);
 
 // ---------- Szene ----------
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x26262b);
-scene.fog = new THREE.Fog(0x26262b, 30, 80);
+scene.background = new THREE.Color(0x1a1816);
+scene.fog = new THREE.Fog(0x1a1816, 30, 80);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-const HOME_POS = vecFromParam('cam', new THREE.Vector3(6.2, 4.0, 7.2));
-const HOME_TARGET = vecFromParam('target', new THREE.Vector3(0, 1.5, 0));
+const HOME_POS = vecFromParam('cam', new THREE.Vector3(5.5, 3.0, 6.5));
+const HOME_TARGET = vecFromParam('target', new THREE.Vector3(0, 1.3, 0));
 camera.position.copy(HOME_POS);
 
 // ---------- Steuerung (360 Grad drehen, zoomen, verschieben) ----------
@@ -79,7 +79,7 @@ scene.environmentIntensity = 0.4;
 
 scene.add(new THREE.HemisphereLight(0x9a958c, 0x1a1816, 0.45));
 
-const keyLight = new THREE.DirectionalLight(0xfff6ec, 3.2);
+const keyLight = new THREE.DirectionalLight(0xfff2e0, 2.7);
 keyLight.position.set(5, 8, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -101,10 +101,15 @@ const rimLight = new THREE.DirectionalLight(0xffe2c8, 0.7);
 rimLight.position.set(-5, 6, -7);
 scene.add(rimLight);
 
+// Lava-Bounce: fake Glut-Schein auf den unteren Karosserieflaechen
+const lavaBounce = new THREE.PointLight(0xff6a00, 3, 5, 2);
+lavaBounce.position.set(0, 1.1, 0.4);
+scene.add(lavaBounce);
+
 // ---------- Boden ----------
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(45, 64),
-  new THREE.MeshStandardMaterial({ color: 0x212126, roughness: 0.95, metalness: 0.05 })
+  new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.95, metalness: 0.05 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;

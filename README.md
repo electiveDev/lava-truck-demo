@@ -1,7 +1,8 @@
 # Lava Truck – 3D-Fahrzeugdemo (Three.js)
 
 Interaktive, vollständig clientseitige 3D-Demo eines Lava-Trucks, nachgebaut anhand
-eines Referenz-Screenshots. Das Fahrzeug besteht aus echten 3D-Geometrien mit
+einer Referenzcollage (Front-, Seiten-, Heck-, Draufsicht, 360°-Rotation und
+Detailaufnahmen). Das Fahrzeug besteht aus echten 3D-Geometrien mit
 PBR-Materialien (MeshStandardMaterial), prozedural generierten Texturen
 (Lava-Risse, Metall, Glow-Sprites) und animierten Effekten (Feuer, Rauch, Glut).
 
@@ -12,11 +13,14 @@ läuft direkt auf GitHub Pages.
 
 ## Features
 
-- Detailliertes Fahrzeugmodell: Panzer-Pflug mit Lamellen und glühendem Grill,
-  „böse" Scheinwerfer-Augen, nietenbesetzter Kessel mit Lava-Rissen, zwei
-  Messing-Schornsteine mit Rauch, Dampfdom, Stachelreihe, gepanzertes Fahrerhaus
-  mit Fenstern, Heck mit Feuer/Glut/Rückleuchten, vier Offroad-Räder mit
-  Profilblöcken und glühenden Felgenringen
+- Detailliertes Fahrzeugmodell nach Referenzcollage: kantiger Panzer-Kopf mit
+  facettierter Kronen-Schale (Flat Shading), großen gelben Mandel-Augen mit
+  Pupillenschlitz unter schweren Brauenplatten, Monster-Maul mit Reißzähnen
+  (oben/unten) und glühendem Magma zwischen vertikalen Stäben, nietenbesetzter
+  Kessel mit organischen Lava-Adern und Bändern, zwei Messing-Schornsteine mit
+  Rauch, Messing-Finnen auf dem Rücken, kantiges Fahrerhaus mit Fenstern, Heck
+  mit Feuer/Glut, Rückleuchten und leuchtendem Heck-Gitter, vier massive Räder
+  mit Profilblöcken und glühenden Sternenfelgen
 - Freie 360°-Ansicht: drehen, zoomen, verschieben (OrbitControls mit Damping)
 - Neutrale Studio-Umgebung mit realistischen Schatten und Reflexionen
 - Wireframe-Umschalter, Rad-Drehung, Auto-Rotation, Kamera-Reset
@@ -114,7 +118,7 @@ Wichtige Schnittstellen von `createLavaTruck()` (Rückgabe: `THREE.Group`):
 | `userData.effects` | Gruppe mit Dekor-Effekten (Feuer, Rauch, Glut, Glow-Sprites, Feuerlicht) |
 | `userData.update(dt, t)` | Animiert Effekte; `dt` in Sekunden, `t` vergangene Zeit |
 | `userData.materials` | Alle Materialien (für Wireframe, Farb-Anpassungen etc.) |
-| `userData.specs` | Abmessungen: Länge 6,3 m, Breite 3,6 m, Höhe 3,95 m, Radradius 0,9 m, Radstand 3,1 m |
+| `userData.specs` | Abmessungen: Länge 5,6 m, Breite 2,34 m, Höhe 3,2 m, Radradius 0,6 m, Radstand 3,1 m |
 
 Achsen-Konvention: **+Z = Fahrtrichtung**, +Y = oben, +X = links. Ursprung liegt
 am Boden zwischen den Achsen – das Modell kann direkt auf eine Fahrbahn (y = 0)
@@ -196,7 +200,7 @@ git push -u origin main
 
 ## Hinweis
 
-Das Modell ist eine prozedurale, stilisierte Nachbildung des Referenz-Screenshots
+Das Modell ist eine prozedurale, stilisierte Nachbildung der Referenzcollage
 (Kitbash aus Three.js-Primitiven, Lathe-/Extrude-Geometrien und Canvas-Texturen) –
 kein gescanntes Original-Asset. Es ist als hero Asset für Browser-Rennspiele
 konzipiert und über den GLB-Export wiederverwendbar.
