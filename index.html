@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interaktive 3D-Demo eines Lava-Trucks, gebaut mit Three.js (WebGL). Frei drehbar, Wireframe-Modus, GLB-Export.">
+  <title>Lava Truck – 3D-Fahrzeugdemo (Three.js)</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <!-- Three.js r169, versionsgebunden ueber jsDelivr (Import Map) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <header id="hud-top">
+    <h1>LAVA TRUCK</h1>
+    <p>Interaktive 3D-Fahrzeugdemo &middot; Three.js r169 &middot; WebGL</p>
+  </header>
+
+  <div id="stats" aria-live="off">
+    <div><span>FPS</span><span id="fps">–</span></div>
+    <div><span>Dreiecke</span><span id="tris">–</span></div>
+    <div><span>Draw Calls</span><span id="calls">–</span></div>
+  </div>
+
+  <nav id="toolbar" aria-label="Demo-Steuerung">
+    <button id="btn-wireframe" type="button" title="Wireframe ein/aus (Taste W)">Wireframe</button>
+    <button id="btn-spin" type="button" title="Räder drehen ein/aus (Leertaste)">Räder drehen</button>
+    <button id="btn-rotate" type="button" title="Automatische Drehung ein/aus">Auto-Drehung</button>
+    <button id="btn-reset" type="button" title="Kamera zurücksetzen (Taste R)">Ansicht zurücksetzen</button>
+    <button id="btn-export" type="button" class="primary" title="Fahrzeug als GLB herunterladen (Taste E)">GLB exportieren</button>
+  </nav>
+
+  <footer id="hint">Ziehen: drehen &middot; Scrollen: zoomen &middot; Rechts-Ziehen: verschieben &middot; Tasten: W Wireframe, R Reset, E Export</footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
